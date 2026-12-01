@@ -1,4 +1,5 @@
 const askForLevel = process.argv[2];
+console.log(process.argv[0])
 
 const name = "Хэлли";
 const prof = "Бард";
