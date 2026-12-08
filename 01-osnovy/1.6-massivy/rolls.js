@@ -15,8 +15,8 @@ function average(arr, count) {
 
 }
 
-function countValue(arr, value) {
-    return arr.filter((r) => r === value).length;
+function countValue(total, value) {
+    return total.filter((r) => r === value).length;
 }
 
 function sortedDesc(set) {
