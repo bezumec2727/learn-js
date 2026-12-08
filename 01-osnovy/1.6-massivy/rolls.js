@@ -1,59 +1,38 @@
 function rollDie(sides = 20) {
-    const roll = Math.floor(Math.random() * sides) + 1;
-    return roll;
+    return Math.floor(Math.random() * sides) + 1;
 }
 
 function rollMany(count, sides) {
-    const set = Array.from({ length: count }, () => rollDie(sides));
-    return set;
+    return Array.from({ length: count }, () => rollDie(sides));
 }
 
 function sum(set) {
-    const sum = set.reduce((sum, r) => sum + r, 0);
-    return sum;
+    return set.reduce((sum, r) => sum + r, 0);;
 }
 
-function average(sum, count) {
-    const average = Math.round((sum / count) * 10) / 10;
-    return average;
+function average(arr, count) {
+    return Math.round((arr / count) * 10) / 10;
+
 }
 
-function maxOfSet(set) {
-    const max = Math.max(...set);
-    return max;
-}
-
-function minOfSet(set) {
-    const min = Math.min(...set);
-    return min;
-}
-
-function countValueMax(max, set) {
-    const numberOfMax = set.filter((r) => r === max);
-    return numberOfMax.length;
-}
-
-function countValueMin(min, set) {
-    const numberOfMin = set.filter((r) => r === min);
-    return numberOfMin.length;
+function countValue(arr, value) {
+    return arr.filter((r) => r === value).length;
 }
 
 function sortedDesc(set) {
-    const sorted = [...set].sort((a, b) => b - a);
-    return sorted;
+    return [...set].sort((a, b) => b - a);
 }
 
 function aboveAverage(set, middle) {
-    const averageSorted = set.filter((r) => r > middle);
-    return averageSorted;
+    return set.filter((r) => r > middle);
 }
 
 function crit(set) {
-    if (set.find((r) => r === 20) && set.find((r) => r === 1)) {
+    if (set.includes(20) && set.includes(1)) {
         return 'Да, крит успех и крит провал'
-    } else if (set.find((r) => r === 20)) {
+    } else if (set.includes(20)) {
         return 'Да, крит успех'
-    } else if (set.find((r) => r === 1)) {
+    } else if (set.includes(1)) {
         return 'Да, крит провал'
     } else {
         return 'Нет'
@@ -61,24 +40,24 @@ function crit(set) {
 }
 
 
-
-count = Number(process.argv[2]);
-sides = Number(process.argv[3]);
+const count = Number(process.argv[2]);
+const sides = Number(process.argv[3]);
 
 if (!Number.isInteger(count) || !Number.isInteger(sides) || count <= 0 || sides <= 0) {
     console.log(`Неверно заданы параметры - нужны числа`);
     process.exit(1);
 }
 
-set = rollMany(count, sides);
-middle = average(sum(set), count)
-max = maxOfSet(set);
-min = minOfSet(set);
+const set = rollMany(count, sides);
+const middle = average(sum(set), count)
+const max = Math.max(...set);
+const min = Math.min(...set);
+
 console.log(`Броски: ${set.join(' ')}`);
-console.log(`Cумма: ${sum(set)} | Среднее: ${middle}`);
-console.log(`Максимальных (${max}): ${countValueMax(max, set)} | Минимальных (${min}): ${countValueMin(min, set)}`);
+console.log(`Сумма: ${sum(set)} | Среднее: ${middle}`);
+console.log(`Максимальных (${max}): ${countValue(set, max)} | Минимальных (${min}): ${countValue(set, min)}`);
 console.log(`По убыванию: ${sortedDesc(set).join('-')}`);
-console.log(`Выше среднего: ${aboveAverage(set, count, middle)}`);
+console.log(`Выше среднего: ${aboveAverage(set, middle)}`);
 if (sides === 20) {
     console.log(`Был ли крит: ${crit(set)}`);
 }
