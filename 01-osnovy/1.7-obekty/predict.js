@@ -22,7 +22,7 @@ const h3 = { ...h1 };
 h3.hp = 99;
 console.log(h1.hp); // 6
 
-console.log({ hp: 6 } === { hp: 6 });  //false
+// console.log({ hp: 6 } === { hp: 6 });  //false
 console.log(h1 === h2); // true
 
 const party = [{ name: "Торин", hp: 12 }, { name: "Мира", hp: 8 }];
