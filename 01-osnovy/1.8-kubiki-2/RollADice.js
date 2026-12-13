@@ -12,7 +12,7 @@ function parseFormula(formula) {
         if (term === "" && i === 0) continue;
         const p = {};
         const sign = term.startsWith("-") ? -1 : 1;
-        const body = sign === -1 ? term.slice(1) : term; 
+        const body = sign === -1 ? term.slice(1) : term;
         p.sign = sign;
         if (body.includes("d")) {
             const parts = body.split("d");
@@ -52,5 +52,49 @@ console.log(parseFormula("1dfkfk") === null); //мусор
 console.log(parseFormula("1d20+") === null); //плюс в конце
 console.log(parseFormula("10000d3") === null);
 
+function rollDie(sides) {
+    const roll = Math.floor(Math.random() * sides) + 1;
+    return roll;
+}
 
+function rollTerm(term) {
+    const rolls = [];
+    let total = 0
+    if (term.value) {
+        const subtotal = term.value * term.sign;
+        return { ...term, subtotal: subtotal }
+    } else {
+        for (let i = 0; i < term.count; i++) {
+            const roll = rollDie(term.sides);
+            rolls.push(roll);
+            total += roll;
+        }
+        const subtotal = term.sign * total;
+        return { ...term, rolls: rolls, subtotal: subtotal }
+    }
+}
+
+console.log(rollTerm({ sign: -1, value: 2 }))
+
+function totalOf(results) {
+    return results.reduce((sum, r) => sum + r.subtotal, 0);
+}
+
+console.log(totalOf([{ sign: -1, count: 1, sides: 4, rolls: [1], subtotal: -1 }, { sign: 1, count: 3, sides: 6, rolls: [1, 4, 5], subtotal: 10 }, { sign: -1, value: 2, subtotal: -2 }]))
+
+function formatResult(r) {
+    const stat = []
+    r.sign === 1 ? "+" : "-"
+        for (const i of r) {
+            if (i.rolls) {
+                stat.push(`Кубик: ${i.sign}${i.count}d${i.sides}: [${i.rolls}] = ${i.subtotal}`)
+            } else {
+                stat.push(`Модификаторы: ${i.subtotal}`)
+            }
+        }
+    stat.push(`Итого: ${totalOf(r)}`)
+    return stat
+}
+
+console.log(formatResult([{ sign: -1, count: 1, sides: 4, rolls: [1], subtotal: -1 }, { sign: 1, count: 3, sides: 6, rolls: [1, 4, 5], subtotal: 10 }, { sign: -1, value: 2, subtotal: -2 }]))
 
