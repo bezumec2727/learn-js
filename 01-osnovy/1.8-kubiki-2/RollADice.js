@@ -45,5 +45,6 @@ console.log(same(parseFormula("1d8-1"), [{ sign: 1, count: 1, sides: 8 }, { sign
 console.log(parseFormula("2x6") === null);
 console.log(parseFormula("3d") === null);
 console.log(parseFormula("0d6") === null);
+console.log(parseFormula("2.5d6") === null);
 console.log(parseFormula("") === null);
 
