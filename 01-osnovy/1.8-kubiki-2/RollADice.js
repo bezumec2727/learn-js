@@ -1,9 +1,8 @@
 const formula = process.argv[2];
-console.log("Формула:", formula);
 
 function parseFormula(formula) {
     if (!formula) {
-        return null
+        return null;
     }
     const terms = [];
     const splitted = formula.replaceAll("-", "+-").split("+")
@@ -37,7 +36,7 @@ function parseFormula(formula) {
     return terms;
 }
 
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 console.log(same(parseFormula("d20"), [{ sign: 1, count: 1, sides: 20 }]));
 console.log(same(parseFormula("2d6+3"), [{ sign: 1, count: 2, sides: 6 }, { sign: 1, value: 3 }]));
@@ -50,7 +49,7 @@ console.log(parseFormula("") === null);
 console.log(same(parseFormula("-1d20"), [{ sign: -1, count: 1, sides: 20 }]));  //минус в начале
 console.log(parseFormula("1dfkfk") === null); //мусор
 console.log(parseFormula("1d20+") === null); //плюс в конце
-console.log(parseFormula("10000d3") === null);
+console.log(parseFormula("10000d3") === null); */
 
 function rollDie(sides) {
     const roll = Math.floor(Math.random() * sides) + 1;
@@ -60,9 +59,9 @@ function rollDie(sides) {
 function rollTerm(term) {
     const rolls = [];
     let total = 0
-    if (term.value) {
+    if (term.value !== undefined) {
         const subtotal = term.value * term.sign;
-        return { ...term, subtotal: subtotal }
+        return { ...term, subtotal: subtotal };
     } else {
         for (let i = 0; i < term.count; i++) {
             const roll = rollDie(term.sides);
@@ -70,31 +69,41 @@ function rollTerm(term) {
             total += roll;
         }
         const subtotal = term.sign * total;
-        return { ...term, rolls: rolls, subtotal: subtotal }
+        return { ...term, rolls: rolls, subtotal: subtotal };
     }
 }
-
-console.log(rollTerm({ sign: -1, value: 2 }))
 
 function totalOf(results) {
     return results.reduce((sum, r) => sum + r.subtotal, 0);
 }
 
-console.log(totalOf([{ sign: -1, count: 1, sides: 4, rolls: [1], subtotal: -1 }, { sign: 1, count: 3, sides: 6, rolls: [1, 4, 5], subtotal: 10 }, { sign: -1, value: 2, subtotal: -2 }]))
-
 function formatResult(r) {
-    const stat = []
-    r.sign === 1 ? "+" : "-"
-        for (const i of r) {
-            if (i.rolls) {
-                stat.push(`Кубик: ${i.sign}${i.count}d${i.sides}: [${i.rolls}] = ${i.subtotal}`)
-            } else {
-                stat.push(`Модификаторы: ${i.subtotal}`)
-            }
-        }
-    stat.push(`Итого: ${totalOf(r)}`)
-    return stat
+    const signChar = r.sign === 1 ? "+" : "-";
+    if (r.sides !== undefined) {
+        return `${signChar}${r.count}d${r.sides}: [${r.rolls.join(", ")}] = ${Math.abs(r.subtotal)}`;
+    } else {
+        return `${signChar}${r.value}`;
+    }
 }
 
-console.log(formatResult([{ sign: -1, count: 1, sides: 4, rolls: [1], subtotal: -1 }, { sign: 1, count: 3, sides: 6, rolls: [1, 4, 5], subtotal: 10 }, { sign: -1, value: 2, subtotal: -2 }]))
+/* const fake = [
+    { sign: 1, count: 2, sides: 6, rolls: [3, 5], subtotal: 8 },
+    { sign: -1, value: 2, rolls: [], subtotal: -2 },
+];
+console.log(totalOf(fake) === 6);
+console.log(formatResult(fake[0]) === "+2d6: [3, 5] = 8");
+console.log(formatResult(fake[1]) === "-2");
 
+const r = rollTerm({ sign: 1, count: 3, sides: 6 });
+console.log(r.rolls.length === 3 && r.rolls.every((x) => x >= 1 && x <= 6)); */
+
+const terms = parseFormula(formula);
+if (terms === null) {
+    console.log(`Ошибка. Возможно, вы неправильно ввели формулу, недописали ее или число слишком большое. Не ставьте пробелы между символами.`);
+    process.exit(1);
+}
+
+const results = terms.map(rollTerm);
+console.log(`Формула: ${formula}`);
+console.log(results.map(formatResult).join("\n"));
+console.log(`Итого: ${totalOf(results)}`);
