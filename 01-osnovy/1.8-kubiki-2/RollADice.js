@@ -1,4 +1,5 @@
 const formula = process.argv[2];
+const mode = process.argv[3];
 
 function parseFormula(formula) {
     if (!formula) {
@@ -36,29 +37,27 @@ function parseFormula(formula) {
     return terms;
 }
 
-/* const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-
-console.log(same(parseFormula("d20"), [{ sign: 1, count: 1, sides: 20 }]));
-console.log(same(parseFormula("2d6+3"), [{ sign: 1, count: 2, sides: 6 }, { sign: 1, value: 3 }]));
-console.log(same(parseFormula("1d8-1"), [{ sign: 1, count: 1, sides: 8 }, { sign: -1, value: 1 }]));
-console.log(parseFormula("2x6") === null);
-console.log(parseFormula("3d") === null);
-console.log(parseFormula("0d6") === null);
-console.log(parseFormula("2.5d6") === null);
-console.log(parseFormula("") === null);
-console.log(same(parseFormula("-1d20"), [{ sign: -1, count: 1, sides: 20 }]));  //минус в начале
-console.log(parseFormula("1dfkfk") === null); //мусор
-console.log(parseFormula("1d20+") === null); //плюс в конце
-console.log(parseFormula("10000d3") === null); */
-
 function rollDie(sides) {
     const roll = Math.floor(Math.random() * sides) + 1;
     return roll;
 }
 
-function rollTerm(term) {
+function rollTerm(term, mode) {
     const rolls = [];
     let total = 0
+    if (mode !== undefined) {
+        if (mode === "adv") {
+            for (let i = 0; i < 2; i++) {
+                rolls.push(rollDie(term.side));
+            }
+            return { ...term, rolls: rolls, kept: Math.max(rolls) }
+        } else {
+            for (let i = 0; i < 2; i++) {
+                rolls.push(rollDie(term.side));
+            }
+            return { ...term, rolls: rolls, kept: Math.min(rolls) }
+        }
+    }
     if (term.value !== undefined) {
         const subtotal = term.value * term.sign;
         return { ...term, subtotal: subtotal };
@@ -81,25 +80,49 @@ function formatResult(r) {
     const signChar = r.sign === 1 ? "+" : "-";
     if (r.sides !== undefined) {
         return `${signChar}${r.count}d${r.sides}: [${r.rolls.join(", ")}] = ${Math.abs(r.subtotal)}`;
-    } else {
+    } else if (r.value !== undefined) {
         return `${signChar}${r.value}`;
+    } else {
+        return `${signChar}${r.count}d${r.sides}: [${r.rolls.join(", ")}] = ${Math.abs(r.kept)}`
     }
 }
 
-/* const fake = [
-    { sign: 1, count: 2, sides: 6, rolls: [3, 5], subtotal: 8 },
-    { sign: -1, value: 2, rolls: [], subtotal: -2 },
-];
-console.log(totalOf(fake) === 6);
-console.log(formatResult(fake[0]) === "+2d6: [3, 5] = 8");
-console.log(formatResult(fake[1]) === "-2");
+function runTest() {
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-const r = rollTerm({ sign: 1, count: 3, sides: 6 });
-console.log(r.rolls.length === 3 && r.rolls.every((x) => x >= 1 && x <= 6)); */
+    console.log(same(parseFormula("d20"), [{ sign: 1, count: 1, sides: 20 }]));
+    console.log(same(parseFormula("2d6+3"), [{ sign: 1, count: 2, sides: 6 }, { sign: 1, value: 3 }]));
+    console.log(same(parseFormula("1d8-1"), [{ sign: 1, count: 1, sides: 8 }, { sign: -1, value: 1 }]));
+    console.log(parseFormula("2x6") === null);
+    console.log(parseFormula("3d") === null);
+    console.log(parseFormula("0d6") === null);
+    console.log(parseFormula("2.5d6") === null);
+    console.log(parseFormula("") === null);
+    console.log(same(parseFormula("-1d20"), [{ sign: -1, count: 1, sides: 20 }]));  //минус в начале
+    console.log(parseFormula("1dfkfk") === null); //мусор
+    console.log(parseFormula("1d20+") === null); //плюс в конце
+    console.log(parseFormula("10000d3") === null);
+
+    const fake = [
+        { sign: 1, count: 2, sides: 6, rolls: [3, 5], subtotal: 8 },
+        { sign: -1, value: 2, rolls: [], subtotal: -2 },
+    ];
+    console.log(totalOf(fake) === 6);
+    console.log(formatResult(fake[0]) === "+2d6: [3, 5] = 8");
+    console.log(formatResult(fake[1]) === "-2");
+
+    const r = rollTerm({ sign: 1, count: 3, sides: 6 });
+    console.log(r.rolls.length === 3 && r.rolls.every((x) => x >= 1 && x <= 6));
+}
+
+if (process.argv[2] === "--test") {
+    runTests();
+    process.exit(0);
+}
 
 const terms = parseFormula(formula);
 if (terms === null) {
-    console.log(`Ошибка. Возможно, вы неправильно ввели формулу, недописали ее или число слишком большое. Не ставьте пробелы между символами.`);
+    console.log(`Ошибка. Возможно, вы неправильно ввели формулу, недописали ее или число слишком большое. Не ставьте пробелы между символами, только если вы не хотите бросить d20 с преимуществом/помехой`);
     process.exit(1);
 }
 
@@ -107,3 +130,11 @@ const results = terms.map(rollTerm);
 console.log(`Формула: ${formula}`);
 console.log(results.map(formatResult).join("\n"));
 console.log(`Итого: ${totalOf(results)}`);
+
+if (mode !== undefined || mode !== "adv" || mode !== "dis") {
+    console.log(`Ошибка. Возможно, вы неправильно ввели формулу, недописали ее или число слишком большое. Не ставьте пробелы между символами, только если вы не хотите бросить d20 с преимуществом/помехой`)
+    process.exit(1);
+}
+const advantage = (terms.map((t) => rollTerm(t, t.mode)))
+
+console.log(advantage.map(formatResult).join("\n"));
