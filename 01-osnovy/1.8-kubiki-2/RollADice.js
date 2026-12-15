@@ -48,14 +48,18 @@ function rollTerm(term, mode) {
     if (mode !== undefined) {
         if (mode === "adv") {
             for (let i = 0; i < 2; i++) {
-                rolls.push(rollDie(term.side));
+                rolls.push(rollDie(term.sides));
             }
-            return { ...term, rolls: rolls, kept: Math.max(rolls) }
-        } else {
+            const kept = Math.max(...rolls);
+            return { ...term, rolls: rolls, subtotal: term.sign * kept }
+        } else if (mode === "dis") {
             for (let i = 0; i < 2; i++) {
-                rolls.push(rollDie(term.side));
+                rolls.push(rollDie(term.sides));
             }
-            return { ...term, rolls: rolls, kept: Math.min(rolls) }
+            const kept = Math.min(...rolls);
+            return { ...term, rolls: rolls, subtotal: term.sign * kept }
+        } else {
+
         }
     }
     if (term.value !== undefined) {
@@ -73,17 +77,19 @@ function rollTerm(term, mode) {
 }
 
 function totalOf(results) {
+    console.log(results)
     return results.reduce((sum, r) => sum + r.subtotal, 0);
 }
 
 function formatResult(r) {
     const signChar = r.sign === 1 ? "+" : "-";
-    if (r.sides !== undefined) {
-        return `${signChar}${r.count}d${r.sides}: [${r.rolls.join(", ")}] = ${Math.abs(r.subtotal)}`;
+    const adv = r.mode === "adv" ? "преимущество" : "помеха";
+    if (r.kept !== undefined) {
+        return `${signChar}${r.count}d${r.sides} (${adv}): [${r.rolls.join(", ")}] = ${Math.abs(r.kept)}`
     } else if (r.value !== undefined) {
         return `${signChar}${r.value}`;
     } else {
-        return `${signChar}${r.count}d${r.sides}: [${r.rolls.join(", ")}] = ${Math.abs(r.kept)}`
+        return `${signChar}${r.count}d${r.sides}: [${r.rolls.join(", ")}] = ${Math.abs(r.subtotal)}`;
     }
 }
 
@@ -115,8 +121,12 @@ function runTest() {
     console.log(r.rolls.length === 3 && r.rolls.every((x) => x >= 1 && x <= 6));
 }
 
+
+
+
+
 if (process.argv[2] === "--test") {
-    runTests();
+    runTest();
     process.exit(0);
 }
 
@@ -126,15 +136,18 @@ if (terms === null) {
     process.exit(1);
 }
 
-const results = terms.map(rollTerm);
-console.log(`Формула: ${formula}`);
-console.log(results.map(formatResult).join("\n"));
-console.log(`Итого: ${totalOf(results)}`);
 
-if (mode !== undefined || mode !== "adv" || mode !== "dis") {
+const results = terms.map((t) => rollTerm(t, mode));
+if (mode !== undefined && mode !== "adv" && mode !== "dis") {
     console.log(`Ошибка. Возможно, вы неправильно ввели формулу, недописали ее или число слишком большое. Не ставьте пробелы между символами, только если вы не хотите бросить d20 с преимуществом/помехой`)
     process.exit(1);
 }
-const advantage = (terms.map((t) => rollTerm(t, t.mode)))
 
-console.log(advantage.map(formatResult).join("\n"));
+if (mode !== "dis" && mode !== "adv") {
+    console.log(`Ошибка. Возможно, вы неправильно ввели формулу, недописали ее или число слишком большое. Не ставьте пробелы между символами, только если вы не хотите бросить d20 с преимуществом/помехой`);
+    process.exit(1);
+} else {
+    console.log(`Формула: ${formula}`);
+    console.log(results.map(formatResult).join("\n"));
+    console.log(`Итого: ${totalOf(results)}`);
+}
