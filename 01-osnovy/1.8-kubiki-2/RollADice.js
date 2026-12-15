@@ -45,26 +45,14 @@ function rollDie(sides) {
 function rollTerm(term, mode) {
     const rolls = [];
     let total = 0
-    if (mode !== undefined) {
-        if (mode === "adv") {
-            for (let i = 0; i < 2; i++) {
-                rolls.push(rollDie(term.sides));
-            }
-            const kept = Math.max(...rolls);
-            return { ...term, rolls: rolls, subtotal: term.sign * kept }
-        } else if (mode === "dis") {
-            for (let i = 0; i < 2; i++) {
-                rolls.push(rollDie(term.sides));
-            }
-            const kept = Math.min(...rolls);
-            return { ...term, rolls: rolls, subtotal: term.sign * kept }
-        } else {
-
-        }
-    }
     if (term.value !== undefined) {
         const subtotal = term.value * term.sign;
         return { ...term, subtotal: subtotal };
+    }
+    if (mode !== undefined && term.count === 1 && term.sides === 20) {
+        const rolls = [rollDie(20), rollDie(20)];
+        const kept = mode === "adv" ? Math.max(...rolls) : Math.min(...rolls);
+        return { ...term, rolls, kept, subtotal: term.sign * kept };
     } else {
         for (let i = 0; i < term.count; i++) {
             const roll = rollDie(term.sides);
@@ -77,13 +65,12 @@ function rollTerm(term, mode) {
 }
 
 function totalOf(results) {
-    console.log(results)
     return results.reduce((sum, r) => sum + r.subtotal, 0);
 }
 
 function formatResult(r) {
     const signChar = r.sign === 1 ? "+" : "-";
-    const adv = r.mode === "adv" ? "преимущество" : "помеха";
+    const adv = mode === "adv" ? "преимущество" : "помеха";
     if (r.kept !== undefined) {
         return `${signChar}${r.count}d${r.sides} (${adv}): [${r.rolls.join(", ")}] = ${Math.abs(r.kept)}`
     } else if (r.value !== undefined) {
@@ -119,10 +106,14 @@ function runTest() {
 
     const r = rollTerm({ sign: 1, count: 3, sides: 6 });
     console.log(r.rolls.length === 3 && r.rolls.every((x) => x >= 1 && x <= 6));
+
+    const fakeAdv = [
+        { sign: 1, count: 1, sides: 20, rolls: [3, 5], kept: 5, subtotal: 5 },
+        { sign: -1, value: 2, rolls: [], subtotal: -2 },
+    ]
+    console.log(totalOf(fakeAdv) === 3);
+    console.log(formatResult(fakeAdv[0]) === "+1d20 (помеха): [3, 5] = 5"); //если написать --test adv, будет написано (преимущество): все работает правильно
 }
-
-
-
 
 
 if (process.argv[2] === "--test") {
@@ -132,19 +123,13 @@ if (process.argv[2] === "--test") {
 
 const terms = parseFormula(formula);
 if (terms === null) {
-    console.log(`Ошибка. Возможно, вы неправильно ввели формулу, недописали ее или число слишком большое. Не ставьте пробелы между символами, только если вы не хотите бросить d20 с преимуществом/помехой`);
+    console.log(`1 Ошибка. Возможно, вы неправильно ввели формулу, недописали ее или число слишком большое. Не ставьте пробелы между символами, только если вы не хотите бросить d20 с преимуществом/помехой`);
     process.exit(1);
 }
-
-
 const results = terms.map((t) => rollTerm(t, mode));
-if (mode !== undefined && mode !== "adv" && mode !== "dis") {
-    console.log(`Ошибка. Возможно, вы неправильно ввели формулу, недописали ее или число слишком большое. Не ставьте пробелы между символами, только если вы не хотите бросить d20 с преимуществом/помехой`)
-    process.exit(1);
-}
 
-if (mode !== "dis" && mode !== "adv") {
-    console.log(`Ошибка. Возможно, вы неправильно ввели формулу, недописали ее или число слишком большое. Не ставьте пробелы между символами, только если вы не хотите бросить d20 с преимуществом/помехой`);
+if (mode !== undefined && mode !== "dis" && mode !== "adv") {
+    console.log(`2 Ошибка. Возможно, вы неправильно ввели формулу, недописали ее или число слишком большое. Не ставьте пробелы между символами, только если вы не хотите бросить d20 с преимуществом/помехой`);
     process.exit(1);
 } else {
     console.log(`Формула: ${formula}`);
