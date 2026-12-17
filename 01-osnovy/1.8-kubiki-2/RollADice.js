@@ -138,6 +138,5 @@ if (require.main === module) {
         console.log(results.map(formatResult).join("\n"));
         console.log(`Итого: ${totalOf(results)}`);
     }
-
-    module.exports = { parseFormula, rollTerm, totalOf };
 }
+module.exports = { parseFormula, rollTerm, totalOf };
