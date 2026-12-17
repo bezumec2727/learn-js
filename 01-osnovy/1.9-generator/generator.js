@@ -1,8 +1,9 @@
-const { races, profs, features, secrets, motivation } = require("./data.js");
+const data = require("./data.js");
 const { parseFormula, rollTerm, totalOf } = require("../1.8-kubiki-2/RollADice.js");
+const command = process.argv[2];
+const number = process.argv[3];
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
 
 const rarities = [
     { name: "обычный", weight: 60 },
@@ -10,6 +11,28 @@ const rarities = [
     { name: "редкий", weight: 9 },
     { name: "легендарный", weight: 1 },
 ];
+
+function rollLootByBudget(data, number) {
+    const loot = [];
+    let luck = Math.floor(Math.random() * 100 + 5 * number)
+    while (true) {
+        const chosen = pick(data.items);
+        if (luck < chosen.weight) {
+            return loot;
+        }
+        loot.push(chosen);
+        luck -= chosen.weight;
+    }
+}
+
+function formLoot(loot) {
+    if (loot.length === 0) {
+        return "Из сундука ничего не выпало!";
+    }
+    const names = loot.map((item) => item.name).join(", ");
+    return `Из сундука выпало: ${names}`;
+}
+
 
 
 function generateNpc(data) {
@@ -26,10 +49,16 @@ function generateNpc(data) {
     };
 }
 
-console.log(generateNpc(races, profs, features, secrets, motivation))
-
 function formatNpc(npc) {
-    return `Это ${npc.race.race}, по имени ${name}. Он ${npc.prof.prof}-${npc.prof.spec}. На самом деле он ${npc.features}, и ${npc.motivation}. По секрету: ${npc.secrets}`
+    return `Это ${npc.race}, по имени ${npc.name}. Он ${npc.prof}-${npc.spec}. На самом деле он ${npc.feature}, и ${npc.motivation}. По секрету: ${npc.secret}`
 }
 
-console.log(formatNpc(generateNpc(races, profs, features, secrets, motivation)))
+if (command === "npc") {
+    for (let i = 0; i < number; i++) {
+        console.log(`${i + 1}: ${formatNpc(generateNpc(data))}`);
+    }
+}
+
+if (command === "loot") {
+    console.log(formLoot(rollLootByBudget(data, number)))
+}
