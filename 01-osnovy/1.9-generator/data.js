@@ -54,4 +54,14 @@ const items = [
     {name:"Мешок", weight: 90}
 ]
 
-module.exports = { races, profs, features, secrets, motivation, items };   
+const money = [
+    {level: 2, value: "2d8", mult: 10},
+    {level: 4, value: "3d8", mult: 11},
+    {level: 6, value: "3d10", mult: 13},
+    {level: 8, value: "8d8", mult: 17},
+    {level: 12, value: "8d12", mult: 25},
+    {level: 17, value: "10d12", mult: 40},
+    {level: 20, value: "10d20", mult: 50},
+]
+
+module.exports = { races, profs, features, secrets, motivation, items, money };   

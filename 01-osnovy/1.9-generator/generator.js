@@ -1,5 +1,5 @@
 const data = require("./data.js");
-const { parseFormula, rollTerm, totalOf } = require("../1.8-kubiki-2/RollADice.js");
+const { parseFormula, rollTerm, totalOf, rollDie } = require("../1.8-kubiki-2/RollADice.js");
 const command = process.argv[2];
 const number = process.argv[3];
 
@@ -53,12 +53,47 @@ function formatNpc(npc) {
     return `Это ${npc.race}, по имени ${npc.name}. Он ${npc.prof}-${npc.spec}. На самом деле он ${npc.feature}, и ${npc.motivation}. По секрету: ${npc.secret}`
 }
 
-if (command === "npc") {
-    for (let i = 0; i < number; i++) {
-        console.log(`${i + 1}: ${formatNpc(generateNpc(data))}`);
+function tierFor(level, data) {
+    const money = data.money;
+    for (let i = 0; i < money.length; i++) {
+        if (level <= money[i].level) {
+            const term = parseFormula(money[i].value);
+            const mult = money[i].mult
+            term[0].mult = mult
+            const total = rollTerm(term[0]).subtotal;
+            // return Math.floor(total * mult / 10 + level * 5)
+            return rollTerm(term[0])
+        }
     }
 }
 
-if (command === "loot") {
+function formatMoney(term) {
+    return `Монеты: ${term.count}d${term.sides} × ${term.mult / 10} → [${term.rolls.join(", ")}] × ${term.mult / 10} = ${term.subtotal} зм`
+}
+
+if (command === undefined) {
+    console.log(`Пожалуйста, введите команду.`)
+    process.exit(1)
+} else if (command === "money") {
+    if (number === undefined || number > 20) {
+        console.log(`Введите уровень для определения. Не больше 20.`)
+        process.exit(1)
+    }
+    console.log(formatMoney(tierFor(number, data)));
+} else if (command === "npc") {
+    for (let i = 0; i < number; i++) {
+        console.log(`${i + 1}: ${formatNpc(generateNpc(data))}`);
+    }
+} else if (command === "loot") {
+    if (number === undefined || number > 20) {
+        console.log(`Введите уровень для определения. Не больше 20.`)
+        process.exit(1)
+    }
     console.log(formLoot(rollLootByBudget(data, number)))
+} else if (command === "--test") {
+    console.log(parseFormula("1d20"))
+    //
+    //
+} else {
+    console.log (`Неизвестная команда.`)
 }
