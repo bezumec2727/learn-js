@@ -1,23 +1,16 @@
 const data = require("./data.js");
-const { parseFormula, rollTerm, totalOf, rollDie } = require("../1.8-kubiki-2/RollADice.js");
+const { parseFormula, rollTerm } = require("../1.8-kubiki-2/RollADice.js");
 const command = process.argv[2];
 const number = process.argv[3];
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
-const rarities = [
-    { name: "обычный", weight: 60 },
-    { name: "необычный", weight: 30 },
-    { name: "редкий", weight: 9 },
-    { name: "легендарный", weight: 1 },
-];
 
 function rollLootByBudget(data, number) {
     const loot = [];
     let luck = Math.floor(Math.random() * 100 + 5 * number)
     while (true) {
         const chosen = pick(data.items);
-        if (luck < chosen.weight) {
+        if (luck < chosen.weight || loot.length === 10) {
             return loot;
         }
         loot.push(chosen);
@@ -60,15 +53,15 @@ function tierFor(level, data) {
             const term = parseFormula(money[i].value);
             const mult = money[i].mult
             term[0].mult = mult
-            const total = rollTerm(term[0]).subtotal;
-            // return Math.floor(total * mult / 10 + level * 5)
+            const total = Math.floor(rollTerm(term[0]).subtotal * mult / 10 + level * 5);
+            term[0].total = total 
             return rollTerm(term[0])
         }
     }
 }
 
 function formatMoney(term) {
-    return `Монеты: ${term.count}d${term.sides} × ${term.mult / 10} → [${term.rolls.join(", ")}] × ${term.mult / 10} = ${term.subtotal} зм`
+    return `Монеты: ${term.count}d${term.sides} × ${term.mult / 10} → [${term.rolls.join(", ")}] × ${term.mult / 10} = ${term.total} зм`
 }
 
 if (command === undefined) {
