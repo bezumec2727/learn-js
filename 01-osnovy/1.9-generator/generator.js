@@ -1,7 +1,7 @@
 const data = require("./data.js");
 const { parseFormula, rollTerm } = require("../1.8-kubiki-2/RollADice.js");
 const command = process.argv[2];
-const number = process.argv[3];
+const number = Number(process.argv[3]);
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -55,23 +55,14 @@ function formatNpc(npc) {
 }
 
 function tierFor(level, data) {
-    if (data.money === undefined) {
-        console.log(`Ресурсы не найдены.`);
-        process.exit(1);
+    const tier = data.money.find((row) => level <= row.level);
+    if (tier === undefined) {
+      return undefined;
     }
-    const money = data.money;
-    for (let i = 0; i < money.length; i++) {
-        if (level <= money[i].level) {
-            const term = parseFormula(money[i].value);
-            const mult = money[i].mult;
-            const p = rollTerm(term[0])
-            term[0].mult = mult;
-            const total = Math.floor(p.subtotal * mult / 10 + level * 5);
-            term[0].total = total;
-            return p;
-        }
-    }
-}
+    const rolled = rollTerm(parseFormula(tier.value)[0]);
+    const total = Math.floor(rolled.subtotal * tier.mult / 10 + level * 5);
+    return { ...rolled, mult: tier.mult, total };
+  }
 
 function formatMoney(term) {
     return `Монеты: ${term.count}d${term.sides} × ${term.mult / 10} → [${term.rolls.join(", ")}] × ${term.mult / 10} = ${term.total} зм`
@@ -176,7 +167,7 @@ function runTests() {
   check("formatMoney: в строке есть формула 3d10", money.includes("3d10"));
 }
 
-if (command === undefined || Number.isInteger(number)) {
+if (command === undefined || !Number.isInteger(number)) {
     console.log(`Пожалуйста, введите команду и число.`);
     process.exit(1);
 } else if (command === "money") {
