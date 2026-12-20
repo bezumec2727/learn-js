@@ -5,6 +5,11 @@ const number = Number(process.argv[3]);
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+if (command === "--test") {
+    runTests();
+    process.exit(0);
+} 
+
 function rollLootByBudget(data, number) {
     if (data.items === undefined) {
         console.log(`Ресурсы не найдены.`);
@@ -171,13 +176,13 @@ if (command === undefined || !Number.isInteger(number)) {
     console.log(`Пожалуйста, введите команду и число.`);
     process.exit(1);
 } else if (command === "money") {
-    if (number === undefined || number > 20) {
+    if (number > 20 || number < 1) {
         console.log(`Введите уровень для определения. Не больше 20.`);
         process.exit(1);
     }
     console.log(formatMoney(tierFor(number, data)));
 } else if (command === "npc") {
-    if (number === undefined || number > 10) {
+    if (number > 10 || number < 1) {
         console.log(`Введите количество персонажей для создание. Не больше 10.`);
         process.exit(1);
     }
@@ -185,16 +190,24 @@ if (command === undefined || !Number.isInteger(number)) {
         console.log(`${i + 1}: ${formatNpc(generateNpc(data))}`);
     }
 } else if (command === "loot") {
-    if (number === undefined || number > 20) {
+    if (number > 20 || number < 1) {
         console.log(`Введите уровень для определения. Не больше 20.`);
         process.exit(1);
     }
     console.log(formLoot(rollLootByBudget(data, number)))
-} else if (command === "--test") {
-    runTests();
-    process.exit(0);
 } else {
     console.log(`Неизвестная команда.`);
     process.exit(1);
 
 }
+
+// npc 3 - три рандомно сгенерированных, все по правилам
+// npc 0 - понятная ошибка
+// npc 11 - понятная ошибка
+// npc abc - понятная ошибка на уровне ввода number
+// loot 5 - сработало
+// loot 21 - понятная ошибка
+// money 1 - сработало исправно
+// money 20 - сработало исправно
+// fly 3 - понятная ошибка на уровне ввода команды
+// пусто - понятная ошибка на уровне ввода
