@@ -69,8 +69,8 @@ function tierFor(level, data) {
     return { ...rolled, mult: tier.mult, total };
   }
 
-function formatMoney(term) {
-    return `Монеты: ${term.count}d${term.sides} × ${term.mult / 10} → [${term.rolls.join(", ")}] × ${term.mult / 10} = ${term.total} зм`
+function formatMoney(term, level) {
+    return `Монеты: ${term.count}d${term.sides} × ${term.mult / 10} + 5 × Уровень → [${term.rolls.join(", ")}] × ${term.mult / 10} + 5 × ${level} = ${term.total} зм`
 }
 
 function runTests() {
@@ -166,7 +166,7 @@ function runTests() {
   check("tierFor(21): уровня нет в таблице → undefined", tierFor(21, data) === undefined);
 
   // ---------- formatMoney ----------
-  const money = formatMoney(tierFor(5, data));
+  const money = formatMoney(tierFor(5, data), number);
   check("formatMoney: возвращает строку", typeof money === "string");
   check("formatMoney: в строке есть «зм»", money.includes("зм"));
   check("formatMoney: в строке есть формула 3d10", money.includes("3d10"));
@@ -180,10 +180,10 @@ if (command === undefined || !Number.isInteger(number)) {
         console.log(`Введите уровень для определения. Не больше 20.`);
         process.exit(1);
     }
-    console.log(formatMoney(tierFor(number, data)));
+    console.log(formatMoney(tierFor(number, data), number));
 } else if (command === "npc") {
     if (number > 10 || number < 1) {
-        console.log(`Введите количество персонажей для создание. Не больше 10.`);
+        console.log(`Введите количество персонажей для создания. Не больше 10.`);
         process.exit(1);
     }
     for (let i = 0; i < number; i++) {
