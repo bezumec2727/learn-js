@@ -56,24 +56,27 @@ function applyDiscount(sent) {
 }
 
 function formatCoins(copper) {
+    if (copper === 0) {
+        return `0 мм`
+    }
     const c = copper % 10;
     const s = Math.floor((copper % 100) / 10);
     const g = Math.floor(copper / 100);
     const term = [];
     if (g !== 0) {
-        term.push(`${g}зм`);
+        term.push(`${g} зм`);
     }
     if (s !== 0) {
-        term.push(`${s}см`)
+        term.push(`${s} см`)
     }
     if (c !== 0) {
-        term.push(`${c}мм`)
+        term.push(`${c} мм`)
     }
     return term.join(" ")
 }
 
 function formatDish(list) {
-    return `${list.name} × ${list.amount} — ${formatCoins(list.total)}`
+    return `- ${list.name} × ${list.amount} — ${formatCoins(list.total)}`
 }
 
 function totalOf(results) {
@@ -84,44 +87,76 @@ function totalOf(results) {
     return sum
 }
 
+function runTests() {
+    const check = (label, ok) => console.log(ok ? "OK   " : "FAIL ", label);
+    const testOrder = "картошка:4,салат:2,пуддинг:2"
+    const test = [
+        { name: 'картошка', amount: 4 },
+        { name: 'салат', amount: 2 },
+        { name: 'пуддинг', amount: 2 }
+    ]
+    const testTotal = [
+        { name: 'картошка', amount: 4, total: 12 },
+        { name: 'салат', amount: 2, total: 18 },
+        { name: 'пуддинг', amount: 2, total: 8 }
+    ]
+    // parseOrder
+
+    check("parseOrder: верно ли разделяет строки в объекты.", parseOrder(testOrder, menu).length === test.length);
+    check("parseOrder: верно ли возвращает null при ошибке ввода.", parseOrder("картошка:4,салат:2.пуддинг:2", menu) === null);
+    check("parseOrder: верно ли возвращает null при недопустимом количестве.", parseOrder("картошка:4,салат:Infinity,пуддинг:2", menu) === null);
+    check("parseOrder: верно ли возвращает null при отсутствии двоеточия.", parseOrder("картошка:4,салат2,пуддинг:2", menu) === null);
+    // orderTotal
+
+    check("orderTotal: верно ли добавляет total к объектам.", orderTotal(test, menu)[1].total === 18);
+    check("orderTotal: верно ли не заказывает то, чего нет в меню.", orderTotal("муму:2,картошка:4,салат:2,пуддинг:2", menu.length === 3));
+    // applyDiscount 
+
+    check("applyDiscount: верно ли возвращает 10%", applyDiscount(21) === 2);
+    // formatCoins
+
+    check("formatCoins: верно ли формирует строку.", formatCoins(1234) === "12 зм 3 см 4 мм");
+    check("formatCoins: верно ли не добавляет нулевые значения.", formatCoins(105) === "1 зм 5 мм");
+    check("formatCoins: верно ли возвращает 0.", formatCoins(0) === "0 мм");
+    // totalOf
+
+    check("totalOf: верно ли складывает сумму.", totalOf(testTotal) === 38);
+}
+
 const order = process.argv[2];
 const reg = process.argv[3];
 const input = parseOrder(order)
 
-
-if (order === undefined || Number.isFinite(order)) {
-    console.log(`error 1`);
-    process.exit(1);
-} else if (reg !== undefined && reg !== "--regular") {
-    console.log(`error 2`);
-    process.exit(1);
-} else if (input === null) {
-    console.log(`error 3`)
-    process.exit(1);
-}
-
-const orderedInput = orderTotal(input, menu)
-const final = totalOf(orderedInput);
-const disc = applyDiscount(final);
-
-console.log(`Ваш заказ из ${orderedInput.length} позиций:`)
-for (let i = 0; i < orderedInput.length; i++) {
-    console.log(formatDish(orderedInput[i]));
-}
-if (reg === "--regular") {
-    console.log(`Скидка постоянному гостю: ${formatCoins(disc)}`)
-    console.log(`Итого: ${formatCoins(final - disc)}`)
+if (order === "--test") {
+    runTests()
 } else {
-    console.log(`Итого: ${formatCoins(final)}`)
+    if (order === undefined || Number.isFinite(order)) {
+        console.log(`Неверный шаблон заказа: пропробуйте "салат:2,картошка:1"`);
+        process.exit(1);
+    } else if (reg !== undefined && reg !== "--regular") {
+        console.log(`Нет такой команды. Попробуйте "--regular"`);
+        process.exit(1);
+    } else if (input === null) {
+        console.log(`Ошибка в обработке заказа. Заказ должен быть в меню, быть отделенным только запятыми и иметь количество. Пример: "салат:2,картошка:1" `)
+        process.exit(1);
+    }
+    
+    const orderedInput = orderTotal(input, menu)
+    const final = totalOf(orderedInput);
+    const disc = applyDiscount(final);
+
+    console.log(`Ваш заказ из ${orderedInput.length} позиций:`)
+    for (let i = 0; i < orderedInput.length; i++) {
+        console.log(formatDish(orderedInput[i]));
+    }
+    if (reg === "--regular") {
+        console.log(`Скидка постоянному гостю: ${formatCoins(disc)}`)
+        console.log(`Итого: ${formatCoins(final - disc)}`)
+    } else {
+        console.log(`Итого: ${formatCoins(final)}`)
+    }
 }
 
 
 
-/* console.log(orderTotal([{ name: 'картошка', amount: 2 }, { name: 'салат', amount: 2 }, { name: 'пуддинг', amount: 2 }], menu))
-console.log(applyDiscount(20))
-console.log(formatCoins("1234"));
-console.log(totalOf([
-    { name: 'картошка', amount: 2, total: 6 },
-    { name: 'салат', amount: 2, total: 18 },
-    { name: 'пуддинг', amount: 2, total: 8 }
-  ])) */
+
