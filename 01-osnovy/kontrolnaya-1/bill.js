@@ -8,8 +8,6 @@ const menu = [
     { name: "салат", price: 9 },
 ]
 
-const order = process.argv[2];
-
 function parseOrder(order) {
     if (!order) {
         return null;
@@ -45,8 +43,8 @@ function orderTotal(terms, menu) {
     for (let i = 0; i < terms.length; i++) {
         for (let ii = 0; ii < menu.length; ii++) {
             if (menu[ii].name === terms[i].name) {
-                const total = terms[i].amount*menu[ii].price;
-                sent.push({...terms[i], total: total});
+                const total = terms[i].amount * menu[ii].price;
+                sent.push({ ...terms[i], total: total });
             }
         }
     }
@@ -54,18 +52,76 @@ function orderTotal(terms, menu) {
 }
 
 function applyDiscount(sent) {
-    const dis = Math.floor(sent.total / 10);
-    return {...sent, discount: dis}
+    return Math.floor(sent / 10)
 }
 
 function formatCoins(copper) {
-    const numbers = copper.split("")
-    const c = numbers[-1]
-    const s = numbers[-2]
-    if (copper > 100) {}        
-    return `${copper}зм ${Math.floor(copper / 10)}см ${Math.floor(copper / 100)}мм.`
+    const c = copper % 10;
+    const s = Math.floor((copper % 100) / 10);
+    const g = Math.floor(copper / 100);
+    const term = [];
+    if (g !== 0) {
+        term.push(`${g}зм`);
+    }
+    if (s !== 0) {
+        term.push(`${s}см`)
+    }
+    if (c !== 0) {
+        term.push(`${c}мм`)
+    }
+    return term.join(" ")
+}
+
+function formatDish(list) {
+    return `${list.name} × ${list.amount} — ${formatCoins(list.total)}`
+}
+
+function totalOf(results) {
+    let sum = 0
+    for (let i = 0; i < results.length; i++) {
+        sum += results[i].total;
+    }
+    return sum
+}
+
+const order = process.argv[2];
+const reg = process.argv[3];
+const input = parseOrder(order)
+
+
+if (order === undefined || Number.isFinite(order)) {
+    console.log(`error 1`);
+    process.exit(1);
+} else if (reg !== undefined && reg !== "--regular") {
+    console.log(`error 2`);
+    process.exit(1);
+} else if (input === null) {
+    console.log(`error 3`)
+    process.exit(1);
+}
+
+const orderedInput = orderTotal(input, menu)
+const final = totalOf(orderedInput);
+const disc = applyDiscount(final);
+
+console.log(`Ваш заказ из ${orderedInput.length} позиций:`)
+for (let i = 0; i < orderedInput.length; i++) {
+    console.log(formatDish(orderedInput[i]));
+}
+if (reg === "--regular") {
+    console.log(`Скидка постоянному гостю: ${formatCoins(disc)}`)
+    console.log(`Итого: ${formatCoins(final - disc)}`)
+} else {
+    console.log(`Итого: ${formatCoins(final)}`)
 }
 
 
-console.log(orderTotal([{ name: 'картошка', amount: 2 }, { name: 'салат', amount: 2 }, { name: 'пуддинг', amount: 2 }], menu))
-console.log(applyDiscount({ name: 'салат', amount: 2, total: 20 }))
+
+/* console.log(orderTotal([{ name: 'картошка', amount: 2 }, { name: 'салат', amount: 2 }, { name: 'пуддинг', amount: 2 }], menu))
+console.log(applyDiscount(20))
+console.log(formatCoins("1234"));
+console.log(totalOf([
+    { name: 'картошка', amount: 2, total: 6 },
+    { name: 'салат', amount: 2, total: 18 },
+    { name: 'пуддинг', amount: 2, total: 8 }
+  ])) */
