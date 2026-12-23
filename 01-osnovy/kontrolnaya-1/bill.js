@@ -15,7 +15,7 @@ function parseOrder(order) {
     const terms = [];
     const splitted = order.split(",")
     for (let i = 0; i < splitted.length; i++) {
-        const dish = splitted[i];
+        const dish = splitted[i].trim();
         if (dish === "" && i === 0) continue;
         const o = {};
         if (dish.includes(":")) {
@@ -39,16 +39,19 @@ function parseOrder(order) {
 }
 
 function orderTotal(terms, menu) {
-    const sent = [];
+    const totalOrder = [];
     for (let i = 0; i < terms.length; i++) {
         for (let ii = 0; ii < menu.length; ii++) {
             if (menu[ii].name === terms[i].name) {
                 const total = terms[i].amount * menu[ii].price;
-                sent.push({ ...terms[i], total: total });
+                totalOrder.push({ ...terms[i], total: total });
             }
         }
     }
-    return sent
+    if (totalOrder.length !== terms.length) {
+        return null
+    }
+    return totalOrder
 }
 
 function applyDiscount(sent) {
@@ -103,13 +106,14 @@ function runTests() {
     // parseOrder
 
     check("parseOrder: верно ли разделяет строки в объекты.", parseOrder(testOrder, menu).length === test.length);
+    check("parseOrder: верно ли обрезает пробелы", parseOrder(" картошка:4, салат:2,пуддинг:2 ", menu)[0].name === "картошка");
     check("parseOrder: верно ли возвращает null при ошибке ввода.", parseOrder("картошка:4,салат:2.пуддинг:2", menu) === null);
     check("parseOrder: верно ли возвращает null при недопустимом количестве.", parseOrder("картошка:4,салат:Infinity,пуддинг:2", menu) === null);
     check("parseOrder: верно ли возвращает null при отсутствии двоеточия.", parseOrder("картошка:4,салат2,пуддинг:2", menu) === null);
     // orderTotal
 
     check("orderTotal: верно ли добавляет total к объектам.", orderTotal(test, menu)[1].total === 18);
-    check("orderTotal: верно ли не заказывает то, чего нет в меню.", orderTotal("муму:2,картошка:4,салат:2,пуддинг:2", menu.length === 3));
+    check("orderTotal: верно ли возвращает null если блюда нет в меню.", orderTotal("муму:2,картошка:4", menu) === null);
     // applyDiscount 
 
     check("applyDiscount: верно ли возвращает 10%", applyDiscount(21) === 2);
@@ -130,18 +134,24 @@ const input = parseOrder(order)
 if (order === "--test") {
     runTests()
 } else {
-    if (order === undefined || Number.isFinite(order)) {
+    if (order === undefined) {
         console.log(`Неверный шаблон заказа: пропробуйте "салат:2,картошка:1"`);
         process.exit(1);
     } else if (reg !== undefined && reg !== "--regular") {
         console.log(`Нет такой команды. Попробуйте "--regular"`);
         process.exit(1);
     } else if (input === null) {
-        console.log(`Ошибка в обработке заказа. Заказ должен быть в меню, быть отделенным только запятыми и иметь количество. Пример: "салат:2,картошка:1" `)
+        console.log(`Ошибка в обработке заказа. Заказ должен быть отделенным только запятыми и иметь определенное количество. Пример: "салат:2,картошка:1" `)
         process.exit(1);
     }
-    
+
     const orderedInput = orderTotal(input, menu)
+
+    if (orderedInput === null) {
+        console.log(`Ошибка в поиске блюда. Одного из ваших блюд нет в меню.`)
+        process.exit(1);
+    }
+
     const final = totalOf(orderedInput);
     const disc = applyDiscount(final);
 
