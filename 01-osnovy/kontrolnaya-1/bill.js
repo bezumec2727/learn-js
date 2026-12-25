@@ -107,13 +107,13 @@ function runTests() {
     ]
     // parseOrder
 
-    check("parseOrder: верно ли разделяет строки в объекты.", parseOrder(testOrder, menu).length === test.length);
-    check("parseOrder: верно ли обрезает пробелы", parseOrder(" картошка:4, салат:2,пуддинг:2 ", menu)[0].name === "картошка");
-    check("parseOrder: верно ли обрезает ил пробелы после двоеточия.", parseOrder("салат : 2", menu)[0].name === "салат");
+    check("parseOrder: верно ли разделяет строки в объекты.", parseOrder(testOrder).length === test.length);
+    check("parseOrder: верно ли обрезает пробелы", parseOrder(" картошка:4, салат:2,пуддинг:2 ")[0].name === "картошка");
+    check("parseOrder: верно ли обрезает ил пробелы после двоеточия.", parseOrder("салат : 2")[0].name === "салат");
     check("parseOrder: верно ли возвращает null при пустой строке.", parseOrder("", menu) === null);
-    check("parseOrder: верно ли возвращает null при ошибке ввода.", parseOrder("картошка:4,салат:2.пуддинг:2", menu) === null);
-    check("parseOrder: верно ли возвращает null при недопустимом количестве.", parseOrder("картошка:4,салат:Infinity,пуддинг:2", menu) === null);
-    check("parseOrder: верно ли возвращает null при отсутствии двоеточия.", parseOrder("картошка:4,салат2,пуддинг:2", menu) === null);
+    check("parseOrder: верно ли возвращает null при ошибке ввода.", parseOrder("картошка:4,салат:2.пуддинг:2") === null);
+    check("parseOrder: верно ли возвращает null при недопустимом количестве.", parseOrder("картошка:4,салат:Infinity,пуддинг:2") === null);
+    check("parseOrder: верно ли возвращает null при отсутствии двоеточия.", parseOrder("картошка:4,салат2,пуддинг:2") === null);
     // orderTotal
 
     check("orderTotal: верно ли добавляет total к объектам.", orderTotal(test, menu)[1].total === 18);
