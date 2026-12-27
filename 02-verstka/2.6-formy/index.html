@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <title>Таверна "Бредовый Глаз"</title>
+    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+
+<body>
+    <header>
+        <h1>БРЕДОВЫЙ ГЛАЗ</h1>
+        <nav>
+            <ul>
+                <li>
+                    <a href="#menu"> Меню </a>
+                </li>
+                <li>
+                    <a href="#feedback"> Отзывы </a>
+                </li>
+                <li>
+                    <a href="#footer"> Контакты </a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <div class="intro">
+            <section class="about">
+                <h2> О таверне </h2>
+                <p>Данная таверна является истинным обличием бреда и абсурда на цифровом пространстве для подробного
+                    объяснения и определения такого необычайного фактора как Бездна.</p>
+                <p>Возможно, в пище и информации о нас вы найдете более чем объяснимые или все же необъяснимые причины
+                    расследовать меню и дальше.</p>
+                <img src="" alt="Эта картинка о чем то важном">
+            </section>
+            <aside class="hours">
+                <h2>Часы работы</h2>
+                <ul>
+                    <li>
+                        00:00 - 04:00
+                    </li>
+                    <li>
+                        06:00 - 12:00
+                    </li>
+                    <li>
+                        14:00 - 23:00
+                    </li>
+                </ul>
+            </aside>
+        </div>
+        <section id="menu">
+            <h2>Меню</h2>
+            <ul class="dishes">
+                <li class="dish wide"><span>Ляжки кабанины</span><span>30</span></li>
+                <li class="dish"> <span>Слизь слайма</span><span>15</span></li>
+                <li class="dish"> <span>Гоблинская картошка</span><span>10</span></li>
+                <li class="dish"> <span>Стейк медвесова</span><span>500</span></li>
+                <li class="dish"> <span>Шашлычки на адском пламени</span><span>100</span></li>
+            </ul>
+        </section>
+        <section id="feedback">
+            <h2>Отзывы</h2>
+            <div class="reviews">
+                <article class="review">
+                    <h3>Анна</h3>
+                    <p>С учётом сложившейся международной обстановки, реализация намеченных плановых заданий
+                        напрямую зависит от поставленных обществом задач. Также как постоянное
+                        информационно-пропагандистское обеспечение нашей деятельности влечет за собой процесс
+                        внедрения и модернизации новых предложений.</p>
+                </article>
+                <article class="review">
+                    <h3>Петя</h3>
+                    <p>С учётом сложившейся международной обстановки, реализация намеченных плановых заданий
+                        напрямую зависит от поставленных обществом задач. Также как постоянное
+                        информационно-пропагандистское обеспечение нашей деятельности влечет за собой процесс
+                        внедрения и модернизации новых предложений.</p>
+                </article>
+            </div>
+        </section>
+        <section id="booking">
+            <h2>Забронировать стол</h2>
+            <form class="booking">
+                <div class="feild">
+                    <label for="name">Имя:</label>
+                    <input id="name" name="name" type="text" minlength="2" required>
+                </div>
+                <div class="feild">
+                    <label for="tel">Телефон:</label>
+                    <input id="tel" name="tel" type="tel" required>
+                </div>
+                <div class="feild">
+                    <label for="date">Дата:</label>
+                    <input id="date" name="date" type="date" required>
+                </div>
+                <div class="feild">
+                    <label for="number">Количество гостей:</label>
+                    <input id="number" name="number" type="number" required>
+                </div>
+                <div class="feild">
+                    <label for="place">Зал:</label>
+                    <select id="place" name="place">
+                        <option value="s">Маленький зал</option>
+                        <option value="l">Большой зал</option>
+                      </select>
+                </div>
+                <div class="feild">
+                    <label for="preferation">Пожелания:</label>
+                    <textarea rows="3" id="preferation" name="preferation"></textarea>
+                </div>
+                <div class="feild">
+                    <label for="checkbox">Согласен с правилами таверны</label>
+                    <input id="checkbox" name="checkbox" type="checkbox" required>
+                </div>
+                <button type="submit">Отправить</button>
+            </form>
+        </section>
+    </main>
+
+    <footer id="footer">
+        адрес
+    </footer>
+
+</body>
+
+</html>
