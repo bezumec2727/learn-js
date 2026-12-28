@@ -105,13 +105,32 @@ nav a {
 
 .field {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 4px;
+}
+
+.rules {
+  align-items: center;
 }
 
 input, select, textarea, button {
   font: inherit;
   padding: 8px;
+}
+
+.booking button {
+  background-color: var(--dark);
+  color: var(--gold);
+  border: none;
+  border-radius: 15;
+  cursor: pointer;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 3px solid tomato;
 }
 
 @media (min-width: 768px) {

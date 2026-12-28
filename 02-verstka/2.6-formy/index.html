@@ -22,6 +22,9 @@
                 <li>
                     <a href="#footer"> Контакты </a>
                 </li>
+                <li>
+                    <a href="#booking"> Бронь </a>
+                </li>
             </ul>
         </nav>
     </header>
@@ -82,36 +85,36 @@
         <section id="booking">
             <h2>Забронировать стол</h2>
             <form class="booking">
-                <div class="feild">
+                <div class="field">
                     <label for="name">Имя:</label>
                     <input id="name" name="name" type="text" minlength="2" required>
                 </div>
-                <div class="feild">
+                <div class="field">
                     <label for="tel">Телефон:</label>
                     <input id="tel" name="tel" type="tel" required>
                 </div>
-                <div class="feild">
+                <div class="field">
                     <label for="date">Дата:</label>
                     <input id="date" name="date" type="date" required>
                 </div>
-                <div class="feild">
-                    <label for="number">Количество гостей:</label>
-                    <input id="number" name="number" type="number" required>
+                <div class="field">
+                    <label for="guests">Количество гостей:</label>
+                    <input id="guests" name="guests" type="number" required min="1" max="12">
                 </div>
-                <div class="feild">
+                <div class="field">
                     <label for="place">Зал:</label>
                     <select id="place" name="place">
                         <option value="s">Маленький зал</option>
                         <option value="l">Большой зал</option>
                       </select>
                 </div>
-                <div class="feild">
-                    <label for="preferation">Пожелания:</label>
-                    <textarea rows="3" id="preferation" name="preferation"></textarea>
+                <div class="field">
+                    <label for="wishes">Пожелания:</label>
+                    <textarea rows="3" id="wishes" name="wishes"></textarea>
                 </div>
-                <div class="feild">
-                    <label for="checkbox">Согласен с правилами таверны</label>
-                    <input id="checkbox" name="checkbox" type="checkbox" required>
+                <div class="field" class="field rules">
+                    <label for="rules">Согласен с правилами таверны</label>
+                    <input id="rules" name="rules" type="checkbox" required>
                 </div>
                 <button type="submit">Отправить</button>
             </form>
